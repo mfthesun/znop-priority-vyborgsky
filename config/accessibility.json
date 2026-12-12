@@ -1,0 +1,15 @@
+{
+  "service_date": "20261215",
+  "departure_time": "12:00:00",
+  "timezone": "Europe/Moscow",
+  "center_name": "Александровская колонна",
+  "center_lat": 59.9390433,
+  "center_lon": 30.3158163,
+  "center_osm_relation": 2000648,
+  "routing_mode": "transit",
+  "walking_speed_kmh": 5.0,
+  "max_travel_time_minutes": 120,
+  "gtfs_path": "data/raw/gtfs/feed.zip",
+  "gtfs_source_url": "https://transport.orgp.spb.ru/Portal/transport/internalapi/gtfs/feed.zip",
+  "gtfs_calendar_quality": "all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions"
+}

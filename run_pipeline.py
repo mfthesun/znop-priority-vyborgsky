@@ -111,6 +111,240 @@ def verification_self_check(config):
     print("PASS: final candidates, 3267 eligible, 3076 parent scenarios, 123 exclusions")
 
 
+def inputs_self_check():
+    import geopandas as gpd
+    from src.znop_priority.registry import read_csv
+
+    mo = gpd.read_file(ROOT / "data/processed/mo_boundaries.gpkg")
+    assert len(mo) == 3
+    assert mo.geometry.is_valid.all()
+    assert set(mo["mo"]) == {"Шувалово-Озерки", "Светлановское", "Сампсониевское"}
+    registry = read_csv(ROOT / "data/processed/registry_all.csv")
+    assert len(registry) == 584
+    candidates = read_csv(ROOT / "data/processed/registry_candidates.csv")
+    assert candidates
+    assert all(row["in_pilot_scope"] == "true" for row in candidates)
+    assert all(float(row["verified_area_ha"]) >= 2 for row in candidates)
+    assert all("P" not in row for row in candidates)
+    assert next(row for row in registry if row["znop_id"] == "3093")["candidate_status"] == "excluded_okn"
+    for clear_id in ("3214", "3022", "3023"):
+        assert next(row for row in registry if row["znop_id"] == clear_id)["candidate_status"] == "candidate"
+    for verified_id in ("3092", "36-13-8"):
+        verified = next(row for row in registry if row["znop_id"] == verified_id)
+        assert verified["candidate_status"] == "candidate"
+        assert verified["okn_status"] == "not_okn_in_rgis"
+        assert verified["verification_status"] == "rgis_okn_spatial_grid_verified"
+    parts = [row for row in registry if row["znop_id"] == "3076"]
+    assert len(parts) == 1
+    assert parts[0]["candidate_status"] == "candidate_parent_scenario"
+    print("PASS: 3 MO boundaries, 584 district objects, candidate filters")
+
+
+def population_self_check():
+    from src.znop_priority.population import allocate_population
+    from src.znop_priority.registry import read_csv
+
+    official = {row["mo"]: int(row["population"]) for row in read_csv(ROOT / "config/population_mo.csv")}
+    assert official == {"Шувалово-Озерки": 116146, "Светлановское": 89796, "Сампсониевское": 39068}
+    buildings = read_csv(ROOT / "data/processed/residential_buildings.csv")
+    assert buildings
+    assert all(row["population_estimate"] == "true" for row in buildings)
+    model = read_csv(ROOT / "data/processed/population_mo_model.csv")
+    for row in model:
+        allocated = sum(float(building["population_building_count"]) for building in buildings if building["mo"] == row["mo"])
+        assert abs(allocated - int(row["population"])) < 0.01, (row["mo"], allocated, row["population"])
+    print("PASS: Rosstat 2024 MO totals preserved by building allocation")
+
+
+def accessibility_self_check():
+    from src.znop_priority.accessibility import earliest_arrival
+
+    graph = {
+        "A": [("B", "transit", 43200, 44400, 600, "trip1")],
+        "B": [("C", "transit", 44700, 45300, 600, "trip1")],
+    }
+    best = earliest_arrival(graph, "A", 43200)
+    assert best["C"] == 45300
+    graph["A"].append(("D", "walk", None, None, 72, "walk1"))
+    graph.setdefault("D", []).append(("C", "walk", None, None, 72, "walk2"))
+    best = earliest_arrival(graph, "A", 43200)
+    assert best["C"] == 43344
+    print("PASS: scheduled wait, transit and walking graph")
+
+
+def indicators_self_check():
+    import math
+    import tempfile
+    from src.znop_priority.indicators import k2_interval, k2_piecewise, run_k2
+    from src.znop_priority.registry import read_csv
+
+    expected_anchors = [[0, 1.0], [15, 0.9], [60, 0.75], [90, 0.6]]
+    anchors = json.loads((ROOT / "config/indicators.json").read_text(encoding="utf-8"))["k2_piecewise_anchors"]
+    assert anchors == expected_anchors, anchors
+    expected = {0: 1.0, 7.5: 0.95, 15: 0.9, 37.5: 0.825, 60: 0.75, 75: 0.675, 90: 0.6, 120: 0.6}
+    for minutes, value in expected.items():
+        assert math.isclose(k2_piecewise(minutes, anchors), value, abs_tol=1e-12), minutes
+    for boundary in (15, 60, 90):
+        epsilon = 1e-8
+        assert math.isclose(
+            k2_piecewise(boundary - epsilon, anchors),
+            k2_piecewise(boundary + epsilon, anchors),
+            abs_tol=1e-9,
+        ), boundary
+    values = [k2_piecewise(minutes / 2, anchors) for minutes in range(241)]
+    assert all(left >= right for left, right in zip(values, values[1:]))
+    for invalid in (None, float("nan"), float("inf"), -0.1):
+        assert k2_piecewise(invalid, anchors) is None
+        assert k2_interval(invalid) is None
+    assert k2_interval(15) == 1.0
+    assert k2_interval(60) == 0.9
+    assert k2_interval(90) == 0.75
+    assert k2_interval(90.0001) == 0.6
+    print("PASS: K2 anchors, continuity, monotonicity, missing values and original scenario")
+
+    rows = read_csv(ROOT / "data/processed/k2_values.csv")
+    source_rows = read_csv(ROOT / "data/processed/accessibility_times.csv")
+    assert len(rows) == 17
+    assert {row["znop_id"] for row in rows} == {row["znop_id"] for row in source_rows}
+    values = [float(row["k2"]) for row in rows]
+    assert len(set(values)) == 17
+    assert math.isclose(min(values), 0.7720048490701293, abs_tol=1e-12)
+    assert math.isclose(max(values), 0.8880300119993776, abs_tol=1e-12)
+    assert {row["k2_original"] for row in rows} == {"0.9"}
+    assert all(row["k2_status"] == "ok" and not row["missing_reason"] for row in rows)
+
+    with tempfile.TemporaryDirectory() as directory:
+        temporary_root = Path(directory)
+        (temporary_root / "config").mkdir()
+        (temporary_root / "data/processed").mkdir(parents=True)
+        (temporary_root / "config/indicators.json").write_text(
+            json.dumps({"k2_piecewise_anchors": anchors}), encoding="utf-8"
+        )
+        (temporary_root / "data/processed/accessibility_times.csv").write_text(
+            "znop_id,travel_minutes,travel_time_status\ntest,20,no_data\n", encoding="utf-8"
+        )
+        run_k2({}, temporary_root)
+        missing = read_csv(temporary_root / "data/processed/k2_values.csv")[0]
+        assert missing["znop_id"] == "test"
+        assert missing["k2"] == "" and missing["k2_original"] == ""
+        assert missing["k2_status"] == "missing" and missing["missing_reason"]
+    print("PASS: 17 K2 pilot rows, exact range, source IDs and missing travel status")
+
+
+def final_indicators_self_check():
+    import math
+    import statistics
+    from shapely.geometry import box
+    from src.znop_priority.indicators import (
+        f_score, g_from_values, green_union_area, k1_from_area, p_index, v_from_f,
+    )
+    from src.znop_priority.registry import read_csv
+
+    assert f_score({"lighting": "есть", "coverage": "хор", "zones": "нет", "maf": "удовл", "greenery": "хор"}) == 6
+    assert math.isclose(v_from_f(4.5), 1.0)
+    assert math.isclose(v_from_f(2), 4 * (2 / 9) * (1 - 2 / 9))
+    observations = read_csv(ROOT / "config/pilot_observations.csv")
+    observed_f = [f_score(row) for row in observations if row["znop_id"] != "3093"]
+    assert statistics.median(observed_f) == 5
+    expected_k1 = [(1.999, 0.4), (2, 0.6), (9.999, 0.6), (10, 0.9), (20, 1.0), (40, 0.9), (60, 0.6), (100, 0.4)]
+    for area, expected in expected_k1:
+        assert k1_from_area(area) == expected, area
+    assert g_from_values(1199.99, 100) == (11.9999, 1.0)
+    assert g_from_values(1200, 100) == (12.0, 0.5)
+    assert g_from_values(1200, 0) == (None, None)
+    assert g_from_values(1200, None) == (None, None)
+    assert math.isclose(p_index(1, 1, 1, 0.8), 0.8)
+    assert math.isclose(green_union_area([box(0, 0, 2, 2), box(1, 1, 3, 3)], box(0, 0, 4, 4)), 7.0)
+
+    rows = read_csv(ROOT / "data/processed/final_indicators.csv")
+    assert len(rows) == 18
+    assert len({row["znop_id"] for row in rows}) == 17
+    synthetic = [row for row in rows if row["synthetic_flag"] == "true"]
+    assert {row["znop_id"] for row in synthetic} == {"3214", "3022", "3023", "3092", "36-13-8"}
+    assert all(float(row["f"]) == 5 for row in synthetic)
+    assert all(math.isclose(float(row["v"]), 80 / 81) for row in synthetic)
+    assert all(row["synthetic_method"] == "median_F_of_13_observed_scenarios" for row in synthetic)
+    assert all(row["rank_observed"] == "" for row in synthetic)
+    observed = [row for row in rows if row["synthetic_flag"] == "false"]
+    assert len(observed) == 13
+    assert all(row["g"] and row["p"] for row in rows)
+    assert sorted(int(row["rank_all"]) for row in rows) == list(range(1, 19))
+    assert sorted(int(row["rank_observed"]) for row in observed) == list(range(1, 14))
+    parts = [row for row in rows if row["znop_id"] == "3076"]
+    assert len(parts) == 2
+    assert len({(row["g"], row["k1"], row["k2"]) for row in parts}) == 1
+    assert len({row["f"] for row in parts}) == 2
+    assert len({row["v"] for row in parts}) == 1
+    assert math.isclose(float(parts[0]["v"]), v_from_f(2))
+    print("PASS: analytic F/V/G/K1/P, union areas, 18 rankings and five synthetic scenarios")
+
+
+def sensitivity_self_check():
+    from src.znop_priority.registry import read_csv
+    from src.znop_priority.sensitivity import run_sensitivity
+
+    assert callable(run_sensitivity)
+    values = read_csv(ROOT / "data/processed/sensitivity_values.csv")
+    summary = read_csv(ROOT / "outputs/sensitivity_summary.csv")
+    assert len(values) == 29 * 18
+    assert len(summary) == 29
+    assert {row["scenario_type"] for row in summary} == {"alpha", "k1_thresholds", "k2_scale", "population"}
+    assert sum(row["scenario_type"] == "alpha" for row in summary) == 21
+    assert sum(row["scenario_type"] == "k1_thresholds" for row in summary) == 2
+    assert sum(row["scenario_type"] == "k2_scale" for row in summary) == 5
+    assert sum(row["scenario_type"] == "population" for row in summary) == 1
+    expected_ids = {row["record_id"] for row in read_csv(ROOT / "data/processed/final_indicators.csv")}
+    for scenario in {row["scenario_id"] for row in values}:
+        assert {row["record_id"] for row in values if row["scenario_id"] == scenario} == expected_ids
+    baseline = next(row for row in summary if row["scenario_id"] == "alpha_0.80")
+    assert float(baseline["spearman"]) == 1.0 and float(baseline["kendall"]) == 1.0
+    assert baseline["top3_overlap"] == "3" and baseline["top5_overlap"] == "5"
+    assert all(-1 <= float(row["spearman"]) <= 1 for row in summary)
+    assert all(-1 <= float(row["kendall"]) <= 1 for row in summary)
+    assert any(row["scenario_id"] == "k2_original_intervals" for row in summary)
+    print("PASS: 29 sensitivity scenarios, 522 values, rank correlations and top-3/top-5")
+
+
+def exports_self_check():
+    import math
+    from openpyxl import load_workbook
+    from PIL import Image
+    from src.znop_priority.exports import cache_xlsx, run_exports
+    from src.znop_priority.registry import read_csv
+
+    assert callable(run_exports)
+    assert callable(cache_xlsx)
+    checklist = read_csv(ROOT / "outputs/field_survey_checklist.csv")
+    assert len(checklist) == 5
+    assert {row["znop_id"] for row in checklist} == {"3214", "3022", "3023", "3092", "36-13-8"}
+    assert all(row["name_location"] and row["street_landmarks"] for row in checklist)
+    assert all(59 < float(row["centroid_lat"]) < 61 and 29 < float(row["centroid_lon"]) < 31 for row in checklist)
+    geojson = json.loads((ROOT / "outputs/final_ranking.geojson").read_text(encoding="utf-8"))
+    assert len(geojson["features"]) == 17
+    assert len({feature["properties"]["znop_id"] for feature in geojson["features"]}) == 17
+    workbook = load_workbook(ROOT / "outputs/final_ranking.xlsx", data_only=False)
+    assert workbook["Assumptions"]["B2"].value == 0.8
+    assert workbook["Assumptions"]["B3"].value == 0.2
+    sheet = workbook["Ranking"]
+    assert sheet["H2"].value == "=G2/9"
+    assert sheet["P2"].value == "=(Assumptions!$B$2*I2+Assumptions!$B$3*K2)*M2*O2"
+    assert sheet["P2"].data_type == "f" and sheet["Q2"].data_type == "f"
+    assert "Synthetic" in workbook.sheetnames and "Sensitivity" in workbook.sheetnames
+    cached = load_workbook(ROOT / "outputs/final_ranking.xlsx", data_only=True)["Ranking"]
+    source = read_csv(ROOT / "data/processed/final_indicators.csv")
+    by_record = {row["record_id"]: row for row in source}
+    for row_index in range(2, 20):
+        record_id = cached.cell(row_index, 1).value
+        expected = float(by_record[record_id]["p"])
+        assert math.isclose(cached.cell(row_index, 16).value, expected, rel_tol=0, abs_tol=1e-12)
+        assert cached.cell(row_index, 17).value == int(by_record[record_id]["rank_all"])
+    with Image.open(ROOT / "outputs/final_map.png") as image:
+        assert image.width >= 2000 and image.height >= 1500
+    notebook = json.loads((ROOT / "notebooks/final_analysis.ipynb").read_text(encoding="utf-8"))
+    assert notebook["cells"] and notebook["metadata"]["kernelspec"]["language"] == "python"
+    print("PASS: XLSX formulas and cached P/ranks, 17 GeoJSON geometries, map, notebook and five field targets")
+
+
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "self-check"
     config = json.loads((ROOT / "config/base.json").read_text(encoding="utf-8"))
@@ -119,6 +353,13 @@ def main():
         spatial_self_check()
         crs_self_check()
         verification_self_check(config)
+        inputs_self_check()
+        population_self_check()
+        accessibility_self_check()
+        indicators_self_check()
+        final_indicators_self_check()
+        sensitivity_self_check()
+        exports_self_check()
     elif command == "registry":
         from src.znop_priority.registry import run_registry
         print(run_registry(config, ROOT))
@@ -131,6 +372,30 @@ def main():
     elif command == "verify-rgis":
         from src.znop_priority.legal import run_rgis_verification
         print(run_rgis_verification(config, ROOT))
+    elif command == "district":
+        from src.znop_priority.district import run_district
+        print(run_district(config, ROOT))
+    elif command == "population":
+        from src.znop_priority.population import run_population
+        print(run_population(config, ROOT))
+    elif command == "accessibility":
+        from src.znop_priority.accessibility import run_accessibility
+        print(run_accessibility(config, ROOT))
+    elif command == "k2":
+        from src.znop_priority.indicators import run_k2
+        print(run_k2(config, ROOT))
+    elif command == "indicators":
+        from src.znop_priority.indicators import run_indicators
+        print(run_indicators(config, ROOT))
+    elif command == "sensitivity":
+        from src.znop_priority.sensitivity import run_sensitivity
+        print(run_sensitivity(config, ROOT))
+    elif command == "exports":
+        from src.znop_priority.exports import run_exports
+        print(run_exports(config, ROOT))
+    elif command == "cache-xlsx":
+        from src.znop_priority.exports import cache_xlsx
+        print(cache_xlsx(config, ROOT))
     elif command == "stage1":
         from src.znop_priority.crs import run_crs
         from src.znop_priority.legal import run_rgis_verification

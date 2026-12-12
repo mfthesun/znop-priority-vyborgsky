@@ -1,0 +1,18 @@
+znop_id,travel_minutes,travel_time_status,destination_osm_node,center_osm_node,service_date,departure_time,timezone,routing_mode,walking_speed_kmh,gtfs_calendar_quality
+3107,23.90834710433446,ok,6573315856,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3003,22.63261142302969,ok,308071912,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3105,34.862656936687685,ok,619308213,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3214,31.10912613153038,ok,1107066467,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3129,53.3985452789612,ok,8870224828,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3077,41.766100373944695,ok,427982534,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3097,25.94382689883108,ok,1411290074,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3267,47.12460819812501,ok,341048615,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3171,34.41895403609196,ok,13694471981,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3081,36.89845645207388,ok,1498847957,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3103,18.59099640018673,ok,2478189683,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3022,35.03869716117115,ok,11263293808,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3023,33.12795990891403,ok,2275994032,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3092,34.12540540054191,ok,1629115958,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3078,41.25734837394472,ok,1137121252,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+3076,42.235894069358984,ok,14040152704,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions
+36-13-8,36.84275138678519,ok,1104461254,3101395356,20261215,12:00:00,Europe/Moscow,transit,5.0,all_1009_rows_have_start_date_after_end_date; filter_by_start_date_and_weekday_with_exceptions

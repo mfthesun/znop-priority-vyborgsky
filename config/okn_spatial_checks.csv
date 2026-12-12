@@ -1,0 +1,7 @@
+znop_id,layer,checked_points,errors,features_found,check_result,source
+3092,rgis:ZORI_421,60,0,0,not_found,rgis_wms_getfeatureinfo
+3092,rgis:ZORI_704,60,0,0,not_found,rgis_wms_getfeatureinfo
+36-13-8,rgis:ZORI_421,61,0,0,not_found,rgis_wms_getfeatureinfo
+36-13-8,rgis:ZORI_704,61,0,0,not_found,rgis_wms_getfeatureinfo
+3093,rgis:ZORI_421,58,0,1,positive_control_found,rgis_wms_getfeatureinfo
+3093,rgis:ZORI_704,58,0,0,not_found,rgis_wms_getfeatureinfo
