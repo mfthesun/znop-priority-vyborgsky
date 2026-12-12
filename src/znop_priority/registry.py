@@ -57,7 +57,7 @@ def write_csv(path, rows, fieldnames=None):
     if fieldnames is None:
         fieldnames = list(rows[0]) if rows else []
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -202,7 +202,7 @@ def sha256(path):
 def write_manifest(config, root):
     timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
     rows = []
-    for key in ("source_docx", "passports_zip", "mapinfo_rar", "law_430_85_docx"):
+    for key in ("source_docx", "passports_zip", "mapinfo_rar", "law_430_85_docx", "gtfs_path", "osm_pbf_path"):
         if key not in config:
             continue
         path = Path(config[key])

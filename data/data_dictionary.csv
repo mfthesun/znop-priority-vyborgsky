@@ -49,3 +49,42 @@ law_passport_difference_ha,Разница закон минус паспорт,f
 law_mapinfo_difference_ha,Разница закон минус MapInfo,float,ha,false,Ненулевые значения: 3267; 3171
 candidate_status,Статус кандидата,text,,false,candidate/excluded_okn/candidate_parent_scenario
 okn_review_status,Статус проверки ОКН,text,,false,Подтверждение; только зона охраны; разрешенное расхождение 3267
+mo_assignment_rule,Правило привязки к МО,text,,false,max_intersection_area или mapinfo_attribute
+mo_intersection_share,Доля пересечения с назначенным МО,float,fraction,true,Для городских объектов; пусто для атрибутивной привязки
+in_pilot_scope,Признак включения в пилотные три МО,text,boolean,false,true/false
+okn_status,Статус ОКН по РГИС,text,,false,not_okn_in_rgis/confirmed_okn/pending_official_check
+population_building_count,Оценка населения по зданию — базовая модель,float,persons,true,Модель по числу зданий МО; не официальная адресная численность
+population_levels_scenario,Оценка населения по зданию — сценарий по этажности,float,persons,true,Модель с весом levels; пропуски веса 1
+population_estimate,Признак модельного значения,text,boolean,false,Всегда true для population_building_count и population_levels_scenario
+population_model,Идентификатор модели населения,text,,false,rostat_2024_mo_building_count
+travel_minutes,Время от центра до ближайшей доступной точки границы,float,minutes,true,GTFS с пешеходными участками; пусто при отсутствии данных
+travel_time_status,Статус времени поездки,text,,false,ok/no_data
+destination_osm_node,Узел ближайшей доступной точки границы,text,,true,Узел графа OSM walk
+center_osm_node,Узел центра поездки,text,,false,Ближайший узел графа к Александровской колонне
+routing_mode,Режим доступности,text,,false,transit; общественный транспорт с пешеходными участками
+gtfs_calendar_quality,Протокол ошибки calendar GTFS,text,,false,start_date после end_date у всех 1009 строк; фильтр по start_date и дню недели
+k2,Коэффициент транспортной центральности — уточненная шкала,float,dimensionless,true,Кусочно-линейные опорные точки 0/15/60/90 минут; пусто при отсутствии данных
+k2_original,Коэффициент K2 — исходный сценарий НИР-3,float,dimensionless,true,Четыре интервала; используется только для сравнения
+k2_status,Статус расчета K2,text,,false,ok/missing
+missing_reason,Причина пропуска расчета,text,,true,Статус исходного времени или invalid_travel_minutes
+record_id,Идентификатор сценарной записи,text,,false,ZNOP или 3076-N/3076-S
+f,Суммарный балл функционального состояния,float,points,true,0–9; synthetic F=5 для пяти объектов
+f_normalized,Нормированный F,float,dimensionless,true,F/9
+v,Предполагаемая результативность благоустройства,float,dimensionless,true,4×Fнорм×(1−Fнорм)
+g,Показатель дефицита озеленения,float,dimensionless,true,1 при O<12 м²/чел; иначе 0.5
+k1,Коэффициент площади,float,dimensionless,true,Шкала НИР-3 по официальной площади
+p,Интегральная предварительная приоритетность,float,dimensionless,true,(0.8V+0.2G)×K1×K2
+rank_all,Ранг с учетом synthetic сценария,integer,rank,true,Сортировка P по убыванию; record_id для тай-брейка
+rank_observed,Ранг только натурных записей,integer,rank,true,Пусто для synthetic
+synthetic_flag,Признак синтетического сценария,text,boolean,false,true для пяти объектов без натурного обследования
+synthetic_method,Метод synthetic F,text,,true,median_F_of_13_observed_scenarios
+green_union_area_m2,Площадь union ЗНОП в буфере,float,m2,false,Без двойного счета и без коэффициента 0.75
+green_area_m2,Учитываемая площадь зеленых насаждений,float,m2,false,0.75×green_union_area_m2
+population_count,Модельное население буфера — базовое,float,persons,true,По числу жилых зданий МО
+population_levels,Модельное население буфера — этажность,float,persons,true,Сценарий чувствительности
+provision_m2_per_person,Обеспеченность озеленением,float,m2/person,true,green_area_m2/population_count
+buffer_outside_district_share,Доля буфера вне Выборгского района,float,fraction,false,Пространственное ограничение зеленого контекста
+population_outside_pilot_buildings,Здания буфера вне трех МО,integer,count,false,Имеют нулевой модельный вес населения
+scenario_id,Идентификатор сценария чувствительности,text,,false,alpha/K1/K2/population
+spearman,Корреляция Спирмена с базовым рангом,float,dimensionless,false,По 18 сценарным строкам
+kendall,Корреляция Кендалла с базовым рангом,float,dimensionless,false,По 18 сценарным строкам

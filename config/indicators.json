@@ -1,0 +1,15 @@
+{
+  "k2_piecewise_anchors": [
+    [0, 1.0],
+    [15, 0.9],
+    [60, 0.75],
+    [90, 0.6]
+  ],
+  "alpha": 0.8,
+  "beta": 0.2,
+  "buffer_m": 500,
+  "green_area_factor": 0.75,
+  "green_norm_m2_per_person": 12,
+  "synthetic_znop_ids": ["3214", "3022", "3023", "3092", "36-13-8"],
+  "synthetic_method": "median_F_of_13_observed_scenarios"
+}

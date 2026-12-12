@@ -18,7 +18,7 @@ def law_metadata(root):
     return iso_date(revision), iso_date(effective)
 
 
-def read_law_city_znop(path):
+def read_law_city_znop(path, ids=CONTROL_IDS):
     with ZipFile(path) as archive:
         root = ET.fromstring(archive.read("word/document.xml"))
     table = next(
@@ -32,7 +32,35 @@ def read_law_city_znop(path):
         for cell in row.findall(W + "tc"):
             text = " ".join("".join(t.text or "" for t in p.iter(W + "t")).strip() for p in cell.findall(".//" + W + "p")).strip()
             cells.append(" ".join(text.split()))
-        if len(cells) >= 5 and cells[1] in CONTROL_IDS:
+        if len(cells) >= 5 and (ids is None or cells[1] in ids):
+            result[cells[1]] = {
+                "name": cells[2],
+                "area_ha": parse_area(cells[3]),
+                "scheme": cells[4],
+                "xml_row": row_index,
+            }
+    revision, effective = law_metadata(root)
+    for row in result.values():
+        row["revision_date"] = revision
+        row["effective_date"] = effective
+    return result
+
+
+def read_law_local_znop(path, ids=None):
+    with ZipFile(path) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    tables = [
+        table for table in root.findall(".//" + W + "tbl")
+        if len(table.findall(W + "tr")) > 1000
+        and "N ЗНОП" in "".join(t.text or "" for t in table.findall(W + "tr")[0].iter(W + "t"))
+    ]
+    result = {}
+    for row_index, row in enumerate(tables[1].findall(W + "tr")):
+        cells = []
+        for cell in row.findall(W + "tc"):
+            text = " ".join("".join(t.text or "" for t in p.iter(W + "t")).strip() for p in cell.findall(".//" + W + "p")).strip()
+            cells.append(" ".join(text.split()))
+        if len(cells) >= 5 and (ids is None or cells[1] in ids):
             result[cells[1]] = {
                 "name": cells[2],
                 "area_ha": parse_area(cells[3]),

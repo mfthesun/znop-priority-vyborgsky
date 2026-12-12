@@ -10,3 +10,12 @@ osm_3093,https://www.openstreetmap.org/relation/20276219,2026-12-12,available,Н
 osm_3097,https://www.openstreetmap.org/way/23772140,2026-12-12,available,Независимый контроль CRS ЗНОП 3097,Полюстровский сад; центроид внутри bbox; 78.16 м
 law_430_85,data/raw/legal/Zakon_430-85.docx,2026-12-12,available,Перечень ЗНОП городского значения,Ред. 29.06.2026; начало действия 12.07.2026; документ предоставлен пользователем КонсультантПлюс
 rgis_cards,data/raw/rgis/,2026-12-12,available,Скриншоты карточек и границ 13 ЗНОП,Данные учетной записи удалены из изображений
+rosstat_population,https://rosstat.gov.ru/storage/mediabank/BUL_MO_2024.xlsx,2026-12-12,available,Оценка населения МО на 01.01.2024,Шувалово-Озерки 116146; Светлановское 89796; Сампсониевское 39068
+gtfs_official,https://transport.orgp.spb.ru/Portal/transport/internalapi/gtfs/feed.zip,2026-12-12,available_with_quality_note,GTFS для K2,8763 остановки; 547 маршрутов; все 1009 строк calendar имеют start_date после end_date
+geofabrik_osm,https://download.geofabrik.de/russia/northwestern-fed-district/northwestern-fed-district-latest.osm.pbf,2026-12-12,available,OSM для зданий и walk-графа,Файл 661219129 байт; чтение через pyrosm
+osm_mo_relations,https://www.openstreetmap.org/relation/1138534,2026-12-12,available,Граница МО Сампсониевское,GeoJSON из Nominatim lookup
+osm_mo_relations_2,https://www.openstreetmap.org/relation/1180979,2026-12-12,available,Граница МО Светлановское,GeoJSON из Nominatim lookup
+osm_mo_relations_3,https://www.openstreetmap.org/relation/1181032,2026-12-12,available,Граница МО Шувалово-Озерки,GeoJSON из Nominatim lookup
+osm_center,https://www.openstreetmap.org/relation/2000648,2026-12-12,available,Центр для K2,Александровская колонна 59.9390433 30.3158163
+rgis_okn_grid,https://rgis.spb.ru/mapui/,2026-12-12,available,Проверка ОКН 3092 и 36-13-8,ZORI_421 и ZORI_704; 60/61 внутренняя точка; положительный контроль 3093; config/okn_spatial_checks.csv
+user_synthetic_decision,user_confirmation_in_research_session,2026-12-12,approved_scenario,Synthetic F для пяти объектов без обследований,F=5 как медиана 13 натурных сценариев; не фактические наблюдения

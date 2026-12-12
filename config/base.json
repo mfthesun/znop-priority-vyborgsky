@@ -5,6 +5,8 @@
   "pilot_observations": "config/pilot_observations.csv",
   "rgis_observations": "config/rgis_observations.csv",
   "law_430_85_docx": "data/raw/legal/Zakon_430-85.docx",
+  "gtfs_path": "data/raw/gtfs/feed.zip",
+  "osm_pbf_path": "data/raw/osm/northwestern-fed-district.osm.pbf",
   "survey_date": "2026-09",
   "survey_date_precision": "month"
 }
