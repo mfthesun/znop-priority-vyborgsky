@@ -50,4 +50,4 @@ Self-check подтверждает:
 
 ## Публикация
 
-Исходные `data/raw` и `data/interim` исключены из git. Репозиторий создается приватным по явному разрешению пользователя. Ссылка на PR фиксируется после публикации.
+Исходные `data/raw` и `data/interim` исключены из git. Приватный репозиторий: https://github.com/mfthesun/znop-priority-vyborgsky. Итоговый PR: https://github.com/mfthesun/znop-priority-vyborgsky/pull/1.
