@@ -1,0 +1,12 @@
+source_id,path_or_url,accessed_at,status,scope,notes
+source_docx,/home/mfthesun/Загрузки/Ренгач_НИР_ИТМО.docx,2026-12-12,available,НИР-3 и 14 натурных записей,Исходный файл не изменялся; SHA-256 в manifest.csv
+passports_zip,/home/mfthesun/Загрузки/Выборгский район - паспорта ЗНОП и УО.zip,2026-12-12,available,300 паспортов DOCX,Исходный файл не изменялся; SHA-256 в manifest.csv
+mapinfo_rar,/home/mfthesun/Загрузки/zel_vyb.rar,2026-12-12,available,6 наборов MapInfo TAB,24 файла; SHA-256 в manifest.csv
+rgis_map,https://rgis.spb.ru/mapui/,2026-12-12,available,Слои ЗНОП и карточки 13 объектов,Карточки и границы получены пользователем; файлы в data/raw/rgis с удаленными данными учетной записи
+rgis_law_link,https://www.gov.spb.ru/law/?d&nd=8458668,2026-12-12,superseded_by_user_document,Ссылка на закон № 430-85 с главной РГИС,Возвращает 404; вместо нее использована присланная редакция 29.06.2026
+rgis_srs,https://rgis.spb.ru/mapui/map_api/srs,2026-12-12,available,Определение CRS РГИС,realSrid=99781; параметры PROJ4 и область применения получены из API РГИС
+osm_3107,https://www.openstreetmap.org/relation/5925062,2026-12-12,available,Независимый контроль CRS ЗНОП 3107,Выборгский сад; центроид внутри bbox; 18.87 м
+osm_3093,https://www.openstreetmap.org/relation/20276219,2026-12-12,available,Независимый контроль CRS ЗНОП 3093,Ланской сад; центроид внутри bbox; 36.54 м
+osm_3097,https://www.openstreetmap.org/way/23772140,2026-12-12,available,Независимый контроль CRS ЗНОП 3097,Полюстровский сад; центроид внутри bbox; 78.16 м
+law_430_85,data/raw/legal/Zakon_430-85.docx,2026-12-12,available,Перечень ЗНОП городского значения,Ред. 29.06.2026; начало действия 12.07.2026; документ предоставлен пользователем КонсультантПлюс
+rgis_cards,data/raw/rgis/,2026-12-12,available,Скриншоты карточек и границ 13 ЗНОП,Данные учетной записи удалены из изображений

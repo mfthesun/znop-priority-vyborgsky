@@ -1,0 +1,4 @@
+znop_id,reference_name,reference_url,centroid_lon,centroid_lat,distance_to_osm_point_m,centroid_inside_osm_bbox,distance_check_100m,note
+3107,Выборгский сад,https://www.openstreetmap.org/relation/5925062,30.346014723,59.962994487,18.87,true,true,"100 m is a consistency screen, not an accuracy estimate"
+3093,Ланской сад,https://www.openstreetmap.org/relation/20276219,30.327925288,59.996783427,36.54,true,true,"100 m is a consistency screen, not an accuracy estimate"
+3097,Полюстровский сад,https://www.openstreetmap.org/way/23772140,30.350711437,59.988460097,78.16,true,true,"100 m is a consistency screen, not an accuracy estimate"

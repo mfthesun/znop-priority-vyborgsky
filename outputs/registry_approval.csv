@@ -1,0 +1,15 @@
+pilot_id,znop_id,parent_znop_id,mo,pilot_name,verified_area_ha,candidate_status,verification_status,geometry_status,okn_review_status,control_exclusion_reason,area_source,law_revision_date
+3129,3129,,Шувалово-Озерки,ЗНОП 3129,2.5,candidate,rgis_law_verified,rgis_boundary_visually_checked,protection_zone_only,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3267,3267,,Шувалово-Озерки,ЗНОП 3267,2.027,candidate,rgis_law_verified__okn_not_present,rgis_boundary_visually_checked,resolved_not_okn_in_rgis__passport_discrepancy,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3076-N,3076,3076,Шувалово-Озерки,ЗНОП 3076(1),7.0356,candidate_parent_scenario,rgis_law_verified_parent__scenario_observations,parent_only__no_split_scheme,protection_zone_only,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3076-S,3076,3076,Шувалово-Озерки,ЗНОП 3076(2),7.0356,candidate_parent_scenario,rgis_law_verified_parent__scenario_observations,parent_only__no_split_scheme,protection_zone_only,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3077,3077,,Светлановское,Сад Юннатов,3.3,candidate,rgis_law_verified,rgis_boundary_visually_checked,not_shown_in_rgis_card,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3078,3078,,Светлановское,ЗНОП 3078,2.4698,candidate,rgis_law_verified,rgis_boundary_visually_checked,not_shown_in_rgis_card,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3081,3081,,Светлановское,Березовый сад,5.53,candidate,rgis_law_verified,rgis_boundary_visually_checked,not_shown_in_rgis_card,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3171,3171,,Светлановское,ЗНОП 3171,9.4043,candidate,rgis_law_verified,rgis_boundary_visually_checked,not_shown_in_rgis_card,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3105,3105,,Светлановское,Сад Серебряный пруд,5.25,candidate,rgis_law_verified,rgis_boundary_visually_checked,protection_zone_only,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3093,3093,,Светлановское,Ланской сад,3.4169,excluded_okn,rgis_law_verified__okn_confirmed,rgis_boundary_visually_checked,confirmed_okn,okn_confirmed_rgis,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3003,3003,,Сампсониевское,Сад Александра Матросова,3.33,candidate,rgis_law_verified,rgis_boundary_visually_checked,not_shown_in_rgis_card,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3103,3103,,Сампсониевское,Сампсониевский сад,5.89,candidate,rgis_law_verified,rgis_boundary_visually_checked,protection_zone_only,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3107,3107,,Сампсониевское,Выборгский сад,2.56,candidate,rgis_law_verified,rgis_boundary_visually_checked,protection_zone_only,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29
+3097,3097,,Сампсониевское,Полюстровский сад,4.63,candidate,rgis_law_verified,rgis_boundary_visually_checked,not_shown_in_rgis_card,,"Закон № 430-85, приложение 1, ред. 29.06.2026",2026-06-29

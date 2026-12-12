@@ -1,0 +1,10 @@
+{
+  "source_docx": "/home/mfthesun/Загрузки/Ренгач_НИР_ИТМО.docx",
+  "passports_zip": "/home/mfthesun/Загрузки/Выборгский район - паспорта ЗНОП и УО.zip",
+  "mapinfo_rar": "/home/mfthesun/Загрузки/zel_vyb.rar",
+  "pilot_observations": "config/pilot_observations.csv",
+  "rgis_observations": "config/rgis_observations.csv",
+  "law_430_85_docx": "data/raw/legal/Zakon_430-85.docx",
+  "survey_date": "2026-09",
+  "survey_date_precision": "month"
+}

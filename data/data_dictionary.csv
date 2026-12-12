@@ -1,0 +1,51 @@
+field,label_ru,type,unit,allowed_missing,description
+pilot_id,Идентификатор натурной записи,text,,false,3076-N и 3076-S различают части одного ЗНОП
+znop_id,Номер ЗНОП,text,,false,Идентификатор хранить как текст
+parent_znop_id,Родительский номер ЗНОП,text,,true,Заполнено для частей ЗНОП 3076
+mo,Муниципальное образование,text,,false,Единица агрегации из НИР-3
+pilot_name,Наименование в натурной таблице,text,,false,Без автоматического уточнения
+lighting,Освещение — исходная категория,text,,true,Натурное наблюдение; не вычисленный балл
+coverage,Покрытия — исходная категория,text,,true,Натурное наблюдение; не вычисленный балл
+zones,Функциональные зоны — исходная категория,text,,true,Натурное наблюдение; не вычисленный балл
+maf,МАФ — исходная категория,text,,true,Натурное наблюдение; не вычисленный балл
+greenery,Зеленые насаждения — исходная категория,text,,true,Натурное наблюдение; не вычисленный балл
+survey_date,Период обследования,text,YYYY-MM,false,Все наблюдения — 2026-09
+survey_date_precision,Точность даты,text,,false,month; точный день неизвестен
+passport_name_location,Местоположение из паспорта,text,,false,Текст без ручной нормализации
+passport_area_m2,Площадь из паспорта,float,m2,false,Исходная паспортная величина
+passport_area_ha,Площадь из паспорта,float,ha,false,Пересчет единиц: m2 / 10000
+cadastral_number,Кадастровый номер,text,,true,Пусто: не найден в тексте контрольных паспортов
+okn_passport,Сведения об ОКН из паспорта,text,,true,Требует проверки по РГИС/КГИОП
+balance_holder,Балансодержатель,text,,true,Значение из паспорта
+mapinfo_layer,Слой контрольного GeoPackage,text,,false,Городской или местный ЗНОП
+mapinfo_name_location,Местоположение из MapInfo,text,,false,Текст без ручной нормализации
+mapinfo_area_ha,Ориентировочная площадь MapInfo,float,ha,false,Атрибут производного слоя
+mapinfo_scheme,Номер схемы MapInfo,text,,true,Исходный атрибут
+mapinfo_basis,Основание из MapInfo,text,,true,Не заменяет проверку действующего закона
+source_crs_status,Статус исходной CRS,text,,false,unknown_nonearth; исходная проекция не указана
+area_comparison,Сравнение площадей,text,,false,match/differs/missing; не выбор значения для расчета
+name_comparison,Сравнение наименований,text,,false,match/text_differs после нормализации ё и пробелов
+verification_status,Статус верификации,text,,false,Статус сверки паспорта/РГИС/закона и границ
+geometry_status,Статус геометрии,text,,false,split_pending или source_geometry_pending_rgis
+control_exclusion_reason,Основание исключения,text,,true,Заполняется при подтвержденном исключении; отдельные проверки не являются исключением
+assigned_crs,Назначенная производная CRS,text,,false,RGIS EPSG:99781; не меняет исходную Nonearth
+crs_definition_source,Источник определения CRS,text,URL,false,API РГИС map_api/srs
+crs_verification,Охват независимой проверки CRS,text,,false,3 объекта OSM; остальные не проверены независимо
+wgs84_centroid_lon,Долгота центроида,float,degrees,false,Вычислено после преобразования в EPSG:4326
+wgs84_centroid_lat,Широта центроида,float,degrees,false,Вычислено после преобразования в EPSG:4326
+rgis_area_ha,Площадь из карточки РГИС,float,ha,false,Подтверждена скриншотом карточки
+rgis_protection_zone,Зона охраны ОКН из карточки РГИС,text,,true,Не равна автоматически собственному статусу ЗНОП как ОКН
+rgis_okn_territory,Территория ОКН из карточки РГИС,text,,true,Заполнено для 3093
+rgis_okn_object,Объект культурного наследия из карточки РГИС,text,,true,Заполнено для 3093
+law_area_ha,Площадь из приложения 1 закона,float,ha,false,Редакция 29.06.2026
+law_scheme,Номер схемы из закона,text,,false,Схема территории ЗНОП
+law_xml_row,Строка XML-таблицы закона,integer,,false,Нулевая индексация строк таблицы 43
+law_revision_date,Дата редакции закона,text,YYYY-MM-DD,false,2026-06-29
+law_effective_date,Начало действия редакции,text,YYYY-MM-DD,false,2026-07-12
+verified_area_ha,Официальная площадь для последующих расчетов,float,ha,false,Значение из приложения 1 закона
+area_source,Источник официальной площади,text,,false,Закон № 430-85 и редакция
+law_rgis_area_comparison,Сравнение площадей закона и РГИС,text,,false,match/differs
+law_passport_difference_ha,Разница закон минус паспорт,float,ha,false,Ненулевые значения: 3267; 3078; 3171
+law_mapinfo_difference_ha,Разница закон минус MapInfo,float,ha,false,Ненулевые значения: 3267; 3171
+candidate_status,Статус кандидата,text,,false,candidate/excluded_okn/candidate_parent_scenario
+okn_review_status,Статус проверки ОКН,text,,false,Подтверждение; только зона охраны; разрешенное расхождение 3267

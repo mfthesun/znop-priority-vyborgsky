@@ -1,0 +1,4 @@
+znop_id,reference_name,reference_url,reference_lon,reference_lat,bbox_min_lat,bbox_max_lat,bbox_min_lon,bbox_max_lon
+3107,Выборгский сад,https://www.openstreetmap.org/relation/5925062,30.3458169,59.9631323,59.9620095,59.9643059,30.3442241,30.3476300
+3093,Ланской сад,https://www.openstreetmap.org/relation/20276219,30.3283544,59.9965346,59.9958773,59.9978665,30.3252501,30.3303294
+3097,Полюстровский сад,https://www.openstreetmap.org/way/23772140,30.3512493,59.9878107,59.9862240,59.9898235,30.3477280,30.3538424
