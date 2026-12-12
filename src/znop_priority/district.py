@@ -93,6 +93,8 @@ def run_district(config, root):
             candidate_status = "excluded_boulevard"
         elif "УО" in category:
             candidate_status = "excluded_street_greening"
+        elif znop_id == "3214":
+            candidate_status = "excluded_scope_whole_udelny_park_primorsky"
         elif area < 2:
             candidate_status = "excluded_area"
         elif feature["in_pilot_scope"] != "true":
