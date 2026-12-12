@@ -309,11 +309,16 @@ def exports_self_check():
     import math
     from openpyxl import load_workbook
     from PIL import Image
-    from src.znop_priority.exports import cache_xlsx, run_exports
+    from src.znop_priority.exports import cache_xlsx, lonlat_to_tile, run_exports, tile_bounds
     from src.znop_priority.registry import read_csv
 
     assert callable(run_exports)
     assert callable(cache_xlsx)
+    assert lonlat_to_tile(0, 0, 0) == (0, 0)
+    assert lonlat_to_tile(0, 0, 1) == (1, 1)
+    west, south, east, north = tile_bounds(0, 0, 0)
+    assert west == -20037508.342789244 and east == 20037508.342789244
+    assert south == -20037508.342789244 and north == 20037508.342789244
     checklist = read_csv(ROOT / "outputs/field_survey_checklist.csv")
     assert len(checklist) == 5
     assert {row["znop_id"] for row in checklist} == {"3214", "3022", "3023", "3092", "36-13-8"}

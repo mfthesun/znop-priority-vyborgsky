@@ -1,10 +1,14 @@
 import json
+import math
+from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 from xml.etree import ElementTree as ET
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import pandas as pd
+import requests
+from PIL import Image
 from matplotlib.colors import Normalize
 from matplotlib.cm import ScalarMappable
 from matplotlib.patches import Patch
@@ -144,14 +148,65 @@ def write_workbook(final, sensitivity, checklist, root):
     workbook.save(root / "outputs/final_ranking.xlsx")
 
 
+def lonlat_to_tile(lon, lat, zoom):
+    lat = max(-85.05112878, min(85.05112878, float(lat)))
+    count = 2 ** int(zoom)
+    x = int((float(lon) + 180) / 360 * count)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * count)
+    return x, y
+
+
+def tile_bounds(x, y, zoom):
+    radius = 6378137.0
+    count = 2 ** int(zoom)
+    west = int(x) / count * 2 * math.pi * radius - math.pi * radius
+    east = (int(x) + 1) / count * 2 * math.pi * radius - math.pi * radius
+    north = math.pi * radius - int(y) / count * 2 * math.pi * radius
+    south = math.pi * radius - (int(y) + 1) / count * 2 * math.pi * radius
+    return west, south, east, north
+
+
+def add_osm_basemap(ax, mapped, root, zoom=14):
+    projected = mapped.to_crs("EPSG:3857")
+    west, south, east, north = projected.total_bounds
+    radius = 6378137.0
+    count = 2 ** zoom
+    x_start = math.floor((west + math.pi * radius) / (2 * math.pi * radius) * count)
+    x_end = math.floor((east + math.pi * radius) / (2 * math.pi * radius) * count)
+    y_start = math.floor((math.pi * radius - north) / (2 * math.pi * radius) * count)
+    y_end = math.floor((math.pi * radius - south) / (2 * math.pi * radius) * count)
+    cache = root / "data/interim/osm_tiles"
+    cache.mkdir(parents=True, exist_ok=True)
+    session = requests.Session()
+    session.headers["User-Agent"] = "znop-priority-academic-research/1.0 (single static map)"
+    tiles = 0
+    with Image.new("RGB", ((x_end - x_start + 1) * 256, (y_end - y_start + 1) * 256)) as mosaic:
+        for x in range(x_start, x_end + 1):
+            for y in range(y_start, y_end + 1):
+                path = cache / f"{zoom}_{x}_{y}.png"
+                if not path.exists():
+                    response = session.get(f"https://tile.openstreetmap.org/{zoom}/{x}/{y}.png", timeout=30)
+                    response.raise_for_status()
+                    path.write_bytes(response.content)
+                with Image.open(path) as tile:
+                    mosaic.paste(tile.convert("RGB"), ((x - x_start) * 256, (y - y_start) * 256))
+                tiles += 1
+        left, bottom, _, _ = tile_bounds(x_start, y_end, zoom)
+        _, _, right, top = tile_bounds(x_end, y_start, zoom)
+        ax.imshow(mosaic, extent=[left, right, bottom, top], zorder=0, alpha=0.65)
+    return tiles
+
+
 def write_map(candidates, final, root):
     aggregated = final.groupby("znop_id", as_index=False).agg(p=("p", "max"), synthetic_flag=("synthetic_flag", "max"))
     mapped = candidates.merge(aggregated, on="znop_id", validate="one_to_one")
-    mo = gpd.read_file(root / "data/processed/mo_boundaries.gpkg").to_crs(candidates.crs)
-    fig, ax = plt.subplots(figsize=(16, 12), dpi=200)
-    mo.plot(ax=ax, facecolor="#F5F5F5", edgecolor="#999999", linewidth=0.8, linestyle="--")
-    mapped.plot(ax=ax, column="p", cmap="viridis", edgecolor="#222222", linewidth=0.7)
-    mapped[mapped["synthetic_flag"]].plot(ax=ax, facecolor="none", edgecolor="#222222", hatch="///", linewidth=0.4)
+    mapped = mapped.to_crs("EPSG:3857")
+    mo = gpd.read_file(root / "data/processed/mo_boundaries.gpkg").to_crs(mapped.crs)
+    fig, ax = plt.subplots(figsize=(12, 14), dpi=200)
+    tiles = add_osm_basemap(ax, mapped, root)
+    mo.plot(ax=ax, facecolor="none", edgecolor="#666666", linewidth=0.8, linestyle="--", zorder=1)
+    mapped.plot(ax=ax, column="p", cmap="viridis", edgecolor="#222222", linewidth=0.7, alpha=0.8, zorder=2)
+    mapped[mapped["synthetic_flag"]].plot(ax=ax, facecolor="none", edgecolor="#222222", hatch="///", linewidth=0.4, zorder=3)
     offsets = {"3022": (0, 180), "3023": (-350, -220), "3105": (450, 120), "3092": (350, -120), "3077": (500, 250), "3078": (-500, -250)}
     for _, row in mapped.iterrows():
         point = row.geometry.representative_point()
@@ -159,11 +214,11 @@ def write_map(candidates, final, root):
         label = "3076-N/S" if row["znop_id"] == "3076" else row["znop_id"]
         if row["synthetic_flag"]:
             label += "*"
-        ax.text(point.x + dx, point.y + dy, label, fontsize=8, ha="center", va="center", bbox={"facecolor": "white", "alpha": 0.75, "edgecolor": "none", "pad": 1})
+        ax.text(point.x + dx, point.y + dy, label, fontsize=8, ha="center", va="center", zorder=4, bbox={"facecolor": "white", "alpha": 0.75, "edgecolor": "none", "pad": 1})
     minx, miny, maxx, maxy = mapped.total_bounds
     ax.set_xlim(minx - 900, maxx + 900)
     ax.set_ylim(miny - 900, maxy + 900)
-    ax.set_aspect("equal")
+    ax.set_aspect("equal", anchor="W")
     ax.set_axis_off()
     norm = Normalize(vmin=mapped["p"].min(), vmax=mapped["p"].max())
     colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap="viridis"), ax=ax, fraction=0.035, pad=0.02)
@@ -175,10 +230,11 @@ def write_map(candidates, final, root):
     ax.text(scale_x + 500, scale_y + 100, "1 км", ha="center", fontsize=10)
     fig.suptitle("Предварительная приоритетность благоустройства ЗНОП", fontsize=18, y=0.97)
     fig.text(0.5, 0.055, "3076: max(P_N, P_S); * F=5 — синтетический сценарий, не натурное обследование", ha="center", fontsize=11)
-    fig.text(0.5, 0.025, "Источники: закон № 430-85; РГИС; Росстат 2024; OSM; GTFS. Модель НИР-3, 2026", ha="center", fontsize=9, color="#444444")
+    fig.text(0.5, 0.025, "Источники: закон № 430-85; РГИС; Росстат 2024; GTFS. Подложка © OpenStreetMap contributors", ha="center", fontsize=9, color="#444444")
     fig.subplots_adjust(top=0.91, bottom=0.11)
     fig.savefig(root / "outputs/final_map.png", facecolor="white")
     plt.close(fig)
+    return tiles
 
 
 def write_notebook(root):
@@ -257,6 +313,6 @@ def run_exports(config, root):
     merged.to_crs("EPSG:4326").to_file(root / "outputs/final_ranking.geojson", driver="GeoJSON")
     checklist = field_checklist(candidates, final, root)
     write_workbook(final, None, checklist, root)
-    write_map(candidates, final, root)
+    tiles = write_map(candidates, final, root)
     write_notebook(root)
-    return {"ranking_rows": len(final), "geojson_features": len(merged), "field_targets": len(checklist)}
+    return {"ranking_rows": len(final), "geojson_features": len(merged), "field_targets": len(checklist), "basemap_tiles": tiles}

@@ -66,7 +66,7 @@ LibreOffice в текущей среде отсутствует. `cache-xlsx` с
 - `outputs/sensitivity_summary.csv` — 29 сценариев, Spearman/Kendall и top-3/top-5;
 - `outputs/final_ranking.csv` и `.xlsx` — итоговая таблица;
 - `outputs/final_ranking.gpkg` и `.geojson` — 17 полигонов; для 3076 объединены ID сценариев и взято max P;
-- `outputs/final_map.png` — карта-схема с масштабом, севером и маркировкой synthetic;
+- `outputs/final_map.png` — карта-схема с OSM-подложкой, масштабом, севером и маркировкой synthetic;
 - `outputs/field_survey_checklist.md` и `.csv` — пять объектов для будущего обследования;
 - `outputs/final_methodology.md` — формулы, источники и ограничения;
 - `outputs/final_validation.md` — приемка и непроверенные пункты;
