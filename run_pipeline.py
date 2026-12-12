@@ -122,12 +122,14 @@ def inputs_self_check():
     registry = read_csv(ROOT / "data/processed/registry_all.csv")
     assert len(registry) == 584
     candidates = read_csv(ROOT / "data/processed/registry_candidates.csv")
-    assert candidates
+    assert len(candidates) == 16
     assert all(row["in_pilot_scope"] == "true" for row in candidates)
     assert all(float(row["verified_area_ha"]) >= 2 for row in candidates)
     assert all("P" not in row for row in candidates)
     assert next(row for row in registry if row["znop_id"] == "3093")["candidate_status"] == "excluded_okn"
-    for clear_id in ("3214", "3022", "3023"):
+    excluded_udelny = next(row for row in registry if row["znop_id"] == "3214")
+    assert excluded_udelny["candidate_status"] == "excluded_scope_whole_udelny_park_primorsky"
+    for clear_id in ("3022", "3023"):
         assert next(row for row in registry if row["znop_id"] == clear_id)["candidate_status"] == "candidate"
     for verified_id in ("3092", "36-13-8"):
         verified = next(row for row in registry if row["znop_id"] == verified_id)
@@ -257,10 +259,11 @@ def final_indicators_self_check():
     assert math.isclose(green_union_area([box(0, 0, 2, 2), box(1, 1, 3, 3)], box(0, 0, 4, 4)), 7.0)
 
     rows = read_csv(ROOT / "data/processed/final_indicators.csv")
-    assert len(rows) == 18
-    assert len({row["znop_id"] for row in rows}) == 17
+    assert len(rows) == 17
+    assert len({row["znop_id"] for row in rows}) == 16
+    assert "3214" not in {row["znop_id"] for row in rows}
     synthetic = [row for row in rows if row["synthetic_flag"] == "true"]
-    assert {row["znop_id"] for row in synthetic} == {"3214", "3022", "3023", "3092", "36-13-8"}
+    assert {row["znop_id"] for row in synthetic} == {"3022", "3023", "3092", "36-13-8"}
     assert all(float(row["f"]) == 5 for row in synthetic)
     assert all(math.isclose(float(row["v"]), 80 / 81) for row in synthetic)
     assert all(row["synthetic_method"] == "median_F_of_13_observed_scenarios" for row in synthetic)
@@ -268,7 +271,7 @@ def final_indicators_self_check():
     observed = [row for row in rows if row["synthetic_flag"] == "false"]
     assert len(observed) == 13
     assert all(row["g"] and row["p"] for row in rows)
-    assert sorted(int(row["rank_all"]) for row in rows) == list(range(1, 19))
+    assert sorted(int(row["rank_all"]) for row in rows) == list(range(1, 18))
     assert sorted(int(row["rank_observed"]) for row in observed) == list(range(1, 14))
     parts = [row for row in rows if row["znop_id"] == "3076"]
     assert len(parts) == 2
@@ -276,17 +279,18 @@ def final_indicators_self_check():
     assert len({row["f"] for row in parts}) == 2
     assert len({row["v"] for row in parts}) == 1
     assert math.isclose(float(parts[0]["v"]), v_from_f(2))
-    print("PASS: analytic F/V/G/K1/P, union areas, 18 rankings and five synthetic scenarios")
+    print("PASS: analytic F/V/G/K1/P, union areas, 17 rankings and four synthetic scenarios")
 
 
 def sensitivity_self_check():
+    import math
     from src.znop_priority.registry import read_csv
     from src.znop_priority.sensitivity import run_sensitivity
 
     assert callable(run_sensitivity)
     values = read_csv(ROOT / "data/processed/sensitivity_values.csv")
     summary = read_csv(ROOT / "outputs/sensitivity_summary.csv")
-    assert len(values) == 29 * 18
+    assert len(values) == 29 * 17
     assert len(summary) == 29
     assert {row["scenario_type"] for row in summary} == {"alpha", "k1_thresholds", "k2_scale", "population"}
     assert sum(row["scenario_type"] == "alpha" for row in summary) == 21
@@ -297,12 +301,13 @@ def sensitivity_self_check():
     for scenario in {row["scenario_id"] for row in values}:
         assert {row["record_id"] for row in values if row["scenario_id"] == scenario} == expected_ids
     baseline = next(row for row in summary if row["scenario_id"] == "alpha_0.80")
-    assert float(baseline["spearman"]) == 1.0 and float(baseline["kendall"]) == 1.0
+    assert math.isclose(float(baseline["spearman"]), 1.0, abs_tol=1e-12)
+    assert math.isclose(float(baseline["kendall"]), 1.0, abs_tol=1e-12)
     assert baseline["top3_overlap"] == "3" and baseline["top5_overlap"] == "5"
     assert all(-1 <= float(row["spearman"]) <= 1 for row in summary)
     assert all(-1 <= float(row["kendall"]) <= 1 for row in summary)
     assert any(row["scenario_id"] == "k2_original_intervals" for row in summary)
-    print("PASS: 29 sensitivity scenarios, 522 values, rank correlations and top-3/top-5")
+    print("PASS: 29 sensitivity scenarios, 493 values, rank correlations and top-3/top-5")
 
 
 def exports_self_check():
@@ -320,13 +325,14 @@ def exports_self_check():
     assert west == -20037508.342789244 and east == 20037508.342789244
     assert south == -20037508.342789244 and north == 20037508.342789244
     checklist = read_csv(ROOT / "outputs/field_survey_checklist.csv")
-    assert len(checklist) == 5
-    assert {row["znop_id"] for row in checklist} == {"3214", "3022", "3023", "3092", "36-13-8"}
+    assert len(checklist) == 4
+    assert {row["znop_id"] for row in checklist} == {"3022", "3023", "3092", "36-13-8"}
     assert all(row["name_location"] and row["street_landmarks"] for row in checklist)
     assert all(59 < float(row["centroid_lat"]) < 61 and 29 < float(row["centroid_lon"]) < 31 for row in checklist)
     geojson = json.loads((ROOT / "outputs/final_ranking.geojson").read_text(encoding="utf-8"))
-    assert len(geojson["features"]) == 17
-    assert len({feature["properties"]["znop_id"] for feature in geojson["features"]}) == 17
+    assert len(geojson["features"]) == 16
+    assert len({feature["properties"]["znop_id"] for feature in geojson["features"]}) == 16
+    assert "3214" not in {feature["properties"]["znop_id"] for feature in geojson["features"]}
     workbook = load_workbook(ROOT / "outputs/final_ranking.xlsx", data_only=False)
     assert workbook["Assumptions"]["B2"].value == 0.8
     assert workbook["Assumptions"]["B3"].value == 0.2
@@ -338,7 +344,7 @@ def exports_self_check():
     cached = load_workbook(ROOT / "outputs/final_ranking.xlsx", data_only=True)["Ranking"]
     source = read_csv(ROOT / "data/processed/final_indicators.csv")
     by_record = {row["record_id"]: row for row in source}
-    for row_index in range(2, 20):
+    for row_index in range(2, 19):
         record_id = cached.cell(row_index, 1).value
         expected = float(by_record[record_id]["p"])
         assert math.isclose(cached.cell(row_index, 16).value, expected, rel_tol=0, abs_tol=1e-12)
@@ -347,7 +353,7 @@ def exports_self_check():
         assert image.width >= 2000 and image.height >= 1500
     notebook = json.loads((ROOT / "notebooks/final_analysis.ipynb").read_text(encoding="utf-8"))
     assert notebook["cells"] and notebook["metadata"]["kernelspec"]["language"] == "python"
-    print("PASS: XLSX formulas and cached P/ranks, 17 GeoJSON geometries, map, notebook and five field targets")
+    print("PASS: XLSX formulas and cached P/ranks, 16 GeoJSON geometries, map, notebook and four field targets")
 
 
 def main():

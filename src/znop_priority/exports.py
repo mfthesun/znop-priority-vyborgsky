@@ -43,7 +43,7 @@ def field_checklist(candidates, final, root):
     lines = [
         "# Объекты для натурной проверки",
         "",
-        "У этих пяти ЗНОП значения F, V и P являются синтетическим сценарием. Координаты — representative point в WGS 84.",
+        f"У этих {len(rows)} ЗНОП значения F, V и P являются синтетическим сценарием. Координаты — representative point в WGS 84.",
         "",
         "| ЗНОП | Наименование и уличные ориентиры | МО | Широта | Долгота |",
         "|---|---|---|---:|---:|",
@@ -106,6 +106,7 @@ def write_workbook(final, sensitivity, checklist, root):
         "population_outside_pilot_buildings", "missing_reason",
     ]
     sheet.append(headers)
+    last_row = len(final) + 1
     for row_number, source in enumerate(final.to_dict(orient="records"), 2):
         synthetic = bool(source["synthetic_flag"])
         sheet.append([
@@ -114,8 +115,8 @@ def write_workbook(final, sensitivity, checklist, root):
             source["provision_m2_per_person"], source["g"], source["verified_area_ha"], source["k1"],
             source["travel_minutes"], source["k2"],
             f"=(Assumptions!$B$2*I{row_number}+Assumptions!$B$3*K{row_number})*M{row_number}*O{row_number}",
-            f"=SUMPRODUCT(--($P$2:$P$19>P{row_number}))+COUNTIF($P$2:P{row_number},P{row_number})",
-            f'=IF(E{row_number}=TRUE,"",SUMPRODUCT(--($E$2:$E$19=FALSE),--($P$2:$P$19>P{row_number}))+SUMPRODUCT(--($E$2:E{row_number}=FALSE),--($P$2:P{row_number}=P{row_number})))',
+            f"=SUMPRODUCT(--($P$2:$P${last_row}>P{row_number}))+COUNTIF($P$2:P{row_number},P{row_number})",
+            f'=IF(E{row_number}=TRUE,"",SUMPRODUCT(--($E$2:$E${last_row}=FALSE),--($P$2:$P${last_row}>P{row_number}))+SUMPRODUCT(--($E$2:E{row_number}=FALSE),--($P$2:P{row_number}=P{row_number})))',
             source["g_levels_population"],
             f"=(Assumptions!$B$2*I{row_number}+Assumptions!$B$3*S{row_number})*M{row_number}*O{row_number}",
             source["green_area_m2"], source["population_count"], source["buffer_outside_district_share"],
@@ -223,7 +224,8 @@ def write_map(candidates, final, root):
     norm = Normalize(vmin=mapped["p"].min(), vmax=mapped["p"].max())
     colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap="viridis"), ax=ax, fraction=0.035, pad=0.02)
     colorbar.set_label("Итоговый индекс P")
-    ax.legend(handles=[Patch(facecolor="white", edgecolor="#222222", hatch="///", label="* синтетический F (5 объектов)")], loc="lower right", frameon=True, framealpha=1, facecolor="white")
+    synthetic_count = int(mapped["synthetic_flag"].sum())
+    ax.legend(handles=[Patch(facecolor="white", edgecolor="#222222", hatch="///", label=f"* синтетический F ({synthetic_count} объекта)")], loc="lower right", frameon=True, framealpha=1, facecolor="white")
     ax.annotate("N", xy=(0.96, 0.96), xytext=(0.96, 0.88), xycoords="axes fraction", textcoords="axes fraction", ha="center", va="center", fontsize=13, arrowprops={"arrowstyle": "->", "lw": 1.4})
     scale_x, scale_y = minx - 500, miny - 500
     ax.plot([scale_x, scale_x + 1000], [scale_y, scale_y], color="black", linewidth=3)
@@ -285,7 +287,7 @@ def cache_xlsx(config, root):
                     if value == "":
                         cell.set("t", "str")
                     count += 1
-                assert count == 108, count
+                assert count == len(rows) * 6, count
                 data = ET.tostring(document, encoding="utf-8", xml_declaration=True)
             target.writestr(item, data)
     temporary.replace(path)

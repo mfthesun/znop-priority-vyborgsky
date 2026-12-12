@@ -18,4 +18,5 @@ osm_mo_relations_2,https://www.openstreetmap.org/relation/1180979,2026-12-12,ava
 osm_mo_relations_3,https://www.openstreetmap.org/relation/1181032,2026-12-12,available,Граница МО Шувалово-Озерки,GeoJSON из Nominatim lookup
 osm_center,https://www.openstreetmap.org/relation/2000648,2026-12-12,available,Центр для K2,Александровская колонна 59.9390433 30.3158163
 rgis_okn_grid,https://rgis.spb.ru/mapui/,2026-12-12,available,Проверка ОКН 3092 и 36-13-8,ZORI_421 и ZORI_704; 60/61 внутренняя точка; положительный контроль 3093; config/okn_spatial_checks.csv
-user_synthetic_decision,user_confirmation_in_research_session,2026-12-12,approved_scenario,Synthetic F для пяти объектов без обследований,F=5 как медиана 13 натурных сценариев; не фактические наблюдения
+user_synthetic_decision,user_confirmation_in_research_session,2026-12-12,approved_scenario,Synthetic F для четырех объектов без обследований,F=5 как медиана 13 натурных сценариев; не фактические наблюдения
+user_udelny_scope,user_confirmation_in_research_session,2026-12-12,approved_exclusion,ЗНОП 3214 исключен из пилота,Часть единого Удельного парка; объект рассматривать целиком в привязке к Приморскому району
