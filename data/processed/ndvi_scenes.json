@@ -1,0 +1,16 @@
+[
+  {
+    "id": "S2B_MSIL2A_20260907T093029_R136_T36VUM_20260907T113613",
+    "datetime": "2026-09-07T09:30:29.024000Z",
+    "eo:cloud_cover": 0.803372,
+    "proj:epsg": 32636,
+    "s2:processing_baseline": "05.12"
+  },
+  {
+    "id": "S2B_MSIL2A_20260907T093029_R136_T35VPG_20260907T113613",
+    "datetime": "2026-09-07T09:30:29.024000Z",
+    "eo:cloud_cover": 1.916649,
+    "proj:epsg": 32635,
+    "s2:processing_baseline": "05.12"
+  }
+]

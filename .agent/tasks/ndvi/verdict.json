@@ -1,0 +1,46 @@
+{
+  "status": "pass",
+  "checked_at": "2026-12-17T20:27:30+03:00",
+  "checks": [
+    {
+      "criterion": "1. NDVI=(NIR-RED)/(NIR+RED) после DN×0,0001−0,1; пример 0,6/0,8=1/7; нулевой знаменатель/nodata → нет результата",
+      "evidence": "Собственные мини-примеры (.agent/tasks/ndvi/raw/verifier_checks.log §4): calculate_ndvi(0.6,0.8)=1/7; calculate_ndvi(0.1,-0.1)=NaN; to_reflectance(DN=0)=NaN; код src/znop_priority/ndvi.py:23-43",
+      "ok": true
+    },
+    {
+      "criterion": "2. Мозаика 36VUM+35VPG, EPSG:32636, 10 м; SCL nearest; только SCL 4 и 5",
+      "evidence": "config/ndvi.json (tiles, target_crs, resolution_m=10, scl_keep=[4,5]); src/znop_priority/ndvi.py:88 (nearest для SCL, bilinear для B04/B08); ndvi_scenes.json — 2 сцены S2B за 2026-09-07; scl_valid_mask keep 4,5 подтверждён мини-примером; GeoTIFF crs EPSG=32636, res 10 м (raw log §5)",
+      "ok": true
+    },
+    {
+      "criterion": "3. 16 строк и 16 геометрий; mean/median/std/p10/p90, valid_pixels/polygon_pixels/valid_fraction, scene/date/cloud/mask; недостаточное покрытие маркируется",
+      "evidence": "outputs/ndvi_by_znop.csv: 16 строк, 16 уникальных znop_id, все нужные поля, все 16 status=ok (raw log §3); пороги 20 px / 0,5 и ветка insufficient_coverage в src/znop_priority/ndvi.py:120-138",
+      "ok": true
+    },
+    {
+      "criterion": "4. CSV, GeoJSON, GPKG, GeoTIFF, PNG, методика и источники существуют и читаются",
+      "evidence": "raw log §3 (CSV/GeoJSON/GeoTIFF PASS), §5 (GPKG 16 геометрий, raster float32 nodata=-9999, диапазон [-0,591; 0,986] ⊂ [-1;1]); outputs/ndvi_method.md, ndvi_validation.md, ndvi_research.md прочитаны и согласованы со спекой; PNG прочитан через Read — дата, шкала, север, масштаб 1 км, атрибуции Copernicus/Microsoft/OSM на месте",
+      "ok": true
+    },
+    {
+      "criterion": "5. NDVI не меняет P, исходные границы или натурные баллы",
+      "evidence": "git diff origin/main -- data/processed/final_indicators.csv пуст (raw log §6, UNCHANGED); grep: вне src/znop_priority/ndvi.py ссылок на ndvi нет (raw log §7)",
+      "ok": true
+    },
+    {
+      "criterion": "6. self-check и py_compile проходят",
+      "evidence": "raw log §1: все 13 блоков PASS включая «NDVI radiometry, SCL mask, 16 objects, GeoJSON and 10 m GeoTIFF»; §2: COMPILE_PASS",
+      "ok": true
+    },
+    {
+      "criterion": "7. PNG визуально проверен независимым верификатором",
+      "evidence": "outputs/ndvi_map.png открыт через Read: OSM-подложка, заголовок с датой 07.09.2026, colorbar «Средний NDVI в полигоне» (-0,2…0,8+), стрелка севера N, масштаб 1 км, атрибуции; 16 подписанных полигонов (3129, 3267, 3076, 3077, 3078, 3081, 36-13-8, 3171, 3105, 3022, 3023, 3092, 3097, 3003, 3103, 3107); серых штрихованных «недостаточно покрытия» нет — согласуется со status=ok у всех 16",
+      "ok": true
+    },
+    {
+      "criterion": "Доп. data/processed/ndvi_scenes.json корректен",
+      "evidence": "raw log §8: 2 сцены S2B_MSIL2A_20260907T093029, тайлы T36VUM/T35VPG, eo:cloud_cover 0,803372/1,916649, processing baseline 05.12; дата 2026-09-07 соответствует спеке",
+      "ok": true
+    }
+  ]
+}

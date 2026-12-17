@@ -1,0 +1,13 @@
+PASS: 300 passports, 14 pilot rows, September 2026, control values
+PASS: 13 control geometries and MapInfo discrepancies in GeoPackage/CSV
+PASS: RGIS MSK-64 assigned, WGS 84 and three OSM controls verified
+PASS: final candidates, 3267 eligible, 3076 parent scenarios, 123 exclusions
+PASS: 3 MO boundaries, 584 district objects, candidate filters
+PASS: Rosstat 2024 MO totals preserved by building allocation
+PASS: scheduled wait, transit and walking graph
+PASS: K2 anchors, continuity, monotonicity, missing values and original scenario
+PASS: 17 K2 pilot rows, exact range, source IDs and missing travel status
+PASS: analytic F/V/G/K1/P, union areas, 17 rankings and four synthetic scenarios
+PASS: 29 sensitivity scenarios, 493 values, rank correlations and top-3/top-5
+PASS: XLSX formulas and cached P/ranks, 16 GeoJSON geometries, map, notebook and four field targets
+PASS: NDVI radiometry, SCL mask, 16 objects, GeoJSON and 10 m GeoTIFF
