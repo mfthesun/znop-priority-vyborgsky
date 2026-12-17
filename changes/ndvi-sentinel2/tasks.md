@@ -8,5 +8,5 @@
 - [x] Сохранить сырые логи и evidence map.
 - [x] Получить verdict=pass от свежего верификатора.
 - [x] Обновить README/AGENTS/data dictionary/sources.
-- [ ] Commit, push и PR в GitHub.
+- [x] Commit, push и PR в GitHub.
 - [ ] После merge архивировать change и перенести требования в основную документацию.
