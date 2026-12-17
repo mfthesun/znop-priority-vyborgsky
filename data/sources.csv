@@ -20,3 +20,6 @@ osm_center,https://www.openstreetmap.org/relation/2000648,2026-12-12,available,�
 rgis_okn_grid,https://rgis.spb.ru/mapui/,2026-12-12,available,Проверка ОКН 3092 и 36-13-8,ZORI_421 и ZORI_704; 60/61 внутренняя точка; положительный контроль 3093; config/okn_spatial_checks.csv
 user_synthetic_decision,user_confirmation_in_research_session,2026-12-12,approved_scenario,Synthetic F для четырех объектов без обследований,F=5 как медиана 13 натурных сценариев; не фактические наблюдения
 user_udelny_scope,user_confirmation_in_research_session,2026-12-12,approved_exclusion,ЗНОП 3214 исключен из пилота,Часть единого Удельного парка; объект рассматривать целиком в привязке к Приморскому району
+sentinel2_l2a_pc,https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a,2026-12-13,available,NDVI по Sentinel-2 L2A,Сцены 07.09.2026 тайлы 36VUM+35VPG; B04/B08/SCL; COG через SAS в памяти
+ndvi_course,https://baltti.github.io/spatial-analysis/04-vegetation-indices.html,2026-12-13,available_reference,Формула и интерпретация NDVI,Пример Landsat 8; Sentinel-2 радиометрия и SCL проверены по первоисточникам
+copernicus_scl,https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html,2026-12-13,available_reference,Радиометрия и SCL Sentinel-2 L2A,Scale 0.0001 offset -0.1; SCL classes 0–11

@@ -42,6 +42,7 @@ python -m venv .venv
 .venv/bin/python run_pipeline.py sensitivity
 .venv/bin/python run_pipeline.py exports
 .venv/bin/python run_pipeline.py cache-xlsx
+.venv/bin/python run_pipeline.py ndvi
 .venv/bin/python run_pipeline.py self-check
 ```
 
@@ -70,6 +71,10 @@ LibreOffice в текущей среде отсутствует. `cache-xlsx` с
 - `outputs/field_survey_checklist.md` и `.csv` — четыре объекта для будущего обследования;
 - `outputs/final_methodology.md` — формулы, источники и ограничения;
 - `outputs/final_validation.md` — приемка и непроверенные пункты;
+- `outputs/ndvi_by_znop.csv`, `.geojson`, `.gpkg` — NDVI 07.09.2026 для 16 ЗНОП;
+- `outputs/ndvi_vyborgsky.tif` — NDVI Sentinel-2 L2A, EPSG:32636, 10 м;
+- `outputs/ndvi_map.png` — карта среднего NDVI;
+- `outputs/ndvi_method.md` и `outputs/ndvi_research.md` — методика и первоисточники;
 - `data/processed/registry_all.csv` — 584 районных объекта;
 - `data/processed/registry_candidates.csv` — 16 кандидатов;
 - `outputs/excluded.csv` — 123 исключения пилотного контура;
@@ -83,4 +88,4 @@ LibreOffice в текущей среде отсутствует. `cache-xlsx` с
 
 ## Ограничения
 
-Население распределяется по зданиям только внутри трех МО и не является официальной поадресной численностью. Зеленый контекст ограничен Выборгским районом. У 14 буферов есть здания вне трех МО, а максимальная доля буфера вне района — 37,5%; поля ограничений находятся в итоговой таблице. GTFS содержит ошибку `start_date > end_date` во всех строках `calendar.txt`; применен задокументированный фильтр. ДЗЗ не использовалось и не изменяло границы или натурные баллы.
+Население распределяется по зданиям только внутри трех МО и не является официальной поадресной численностью. Зеленый контекст ограничен Выборгским районом. У 14 буферов есть здания вне трех МО, а максимальная доля буфера вне района — 37,5%; поля ограничений находятся в итоговой таблице. GTFS содержит ошибку `start_date > end_date` во всех строках `calendar.txt`; применен задокументированный фильтр. NDVI рассчитан по Sentinel-2 L2A за 07.09.2026 как вспомогательный показатель; он не меняет границы, натурные баллы или P.
