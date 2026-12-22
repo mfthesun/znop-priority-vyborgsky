@@ -88,3 +88,16 @@ population_outside_pilot_buildings,Здания буфера вне трех М�
 scenario_id,Идентификатор сценария чувствительности,text,,false,alpha/K1/K2/population
 spearman,Корреляция Спирмена с базовым рангом,float,dimensionless,false,По 18 сценарным строкам
 kendall,Корреляция Кендалла с базовым рангом,float,dimensionless,false,По 18 сценарным строкам
+acquisition_date,Дата спутниковой съемки NDVI,text,date,false,2026-09-07
+scene_ids,Идентификаторы сцен Sentinel-2 L2A,text,,false,Мозаика 36VUM и 35VPG через Planetary Computer
+polygon_pixels,Число пикселей 10 м в полигоне,integer,pixels,false,По центрам пикселей
+valid_pixels,Валидные пиксели NDVI после SCL,integer,pixels,false,SCL 4 и 5; конечный NDVI
+valid_fraction,Доля валидных пикселей полигона,float,fraction,false,valid_pixels/polygon_pixels
+ndvi_mean,Средний NDVI полигона,float,dimensionless,true,Пусто при insufficient_coverage
+ndvi_median,Медианный NDVI полигона,float,dimensionless,true,Пусто при insufficient_coverage
+ndvi_std,Стандартное отклонение NDVI,float,dimensionless,true,Выборочная внутриполигонная вариативность
+ndvi_p10,10-й процентиль NDVI,float,dimensionless,true,По валидным пикселям
+ndvi_p90,90-й процентиль NDVI,float,dimensionless,true,По валидным пикселям
+ndvi_status,Статус качества NDVI,text,,false,ok/insufficient_coverage
+radiometric_scale,Масштаб DN Sentinel-2 L2A,float,dimensionless,false,0.0001
+radiometric_offset,Радиометрический сдвиг Sentinel-2 L2A,float,reflectance,false,-0.1 для baseline ≥04.00

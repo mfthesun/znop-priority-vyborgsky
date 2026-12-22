@@ -356,6 +356,49 @@ def exports_self_check():
     print("PASS: XLSX formulas and cached P/ranks, 16 GeoJSON geometries, map, notebook and four field targets")
 
 
+def ndvi_self_check():
+    import math
+    import numpy as np
+    import rasterio
+    from src.znop_priority.ndvi import calculate_ndvi, run_ndvi, scl_valid_mask, to_reflectance
+    from src.znop_priority.registry import read_csv
+
+    assert callable(run_ndvi)
+    reflectance = to_reflectance(np.array([0, 1000, 2000], dtype=np.uint16))
+    assert np.isnan(reflectance[0])
+    assert np.isclose(reflectance[1], 0.0)
+    assert np.isclose(reflectance[2], 0.1)
+    assert math.isclose(calculate_ndvi(0.6, 0.8), 1 / 7)
+    assert np.isnan(calculate_ndvi(np.array([0.1]), np.array([-0.1]))[0])
+    assert np.isnan(calculate_ndvi(np.array([np.nan]), np.array([0.8]))[0])
+    mask = scl_valid_mask(np.arange(12).reshape(3, 4))
+    assert mask.sum() == 2
+    assert mask[1, 0] and mask[1, 1]
+
+    rows = read_csv(ROOT / "outputs/ndvi_by_znop.csv")
+    assert len(rows) == 16
+    assert len({row["znop_id"] for row in rows}) == 16
+    assert "3214" not in {row["znop_id"] for row in rows}
+    assert {row["acquisition_date"] for row in rows} == {"2026-09-07"}
+    assert all(row["scl_mask"] == "keep_4_5" for row in rows)
+    assert all(row["ndvi_status"] in {"ok", "insufficient_coverage"} for row in rows)
+    valid = [row for row in rows if row["ndvi_status"] == "ok"]
+    assert valid
+    assert all(-1 <= float(row["ndvi_mean"]) <= 1 for row in valid)
+    assert all(float(row["valid_fraction"]) >= 0.5 for row in valid)
+    assert all(int(row["valid_pixels"]) >= 20 for row in valid)
+    geojson = json.loads((ROOT / "outputs/ndvi_by_znop.geojson").read_text(encoding="utf-8"))
+    assert len(geojson["features"]) == 16
+    with rasterio.open(ROOT / "outputs/ndvi_vyborgsky.tif") as source:
+        assert source.crs.to_epsg() == 32636
+        assert source.nodata == -9999
+        assert source.dtypes == ("float32",)
+        values = source.read(1)
+        selected = values[values != source.nodata]
+        assert selected.size and np.all(selected >= -1) and np.all(selected <= 1)
+    print("PASS: NDVI radiometry, SCL mask, 16 objects, GeoJSON and 10 m GeoTIFF")
+
+
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "self-check"
     config = json.loads((ROOT / "config/base.json").read_text(encoding="utf-8"))
@@ -371,6 +414,7 @@ def main():
         final_indicators_self_check()
         sensitivity_self_check()
         exports_self_check()
+        ndvi_self_check()
     elif command == "registry":
         from src.znop_priority.registry import run_registry
         print(run_registry(config, ROOT))
@@ -407,6 +451,9 @@ def main():
     elif command == "cache-xlsx":
         from src.znop_priority.exports import cache_xlsx
         print(cache_xlsx(config, ROOT))
+    elif command == "ndvi":
+        from src.znop_priority.ndvi import run_ndvi
+        print(run_ndvi(config, ROOT))
     elif command == "stage1":
         from src.znop_priority.crs import run_crs
         from src.znop_priority.legal import run_rgis_verification

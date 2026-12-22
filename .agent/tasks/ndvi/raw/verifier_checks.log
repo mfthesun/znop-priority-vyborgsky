@@ -1,0 +1,92 @@
+=== date ===
+2026-12-17T20:27:03+03:00
+
+=== git status/branch ===
+stage-5-ndvi
+ M AGENTS.md
+ M README.md
+ M data/data_dictionary.csv
+ M data/sources.csv
+ M run_pipeline.py
+?? .agent/
+?? changes/
+?? config/ndvi.json
+?? data/processed/ndvi_scenes.json
+?? outputs/ndvi_by_znop.csv
+?? outputs/ndvi_by_znop.geojson
+?? outputs/ndvi_by_znop.gpkg
+?? outputs/ndvi_map.png
+?? outputs/ndvi_method.md
+?? outputs/ndvi_research.md
+?? outputs/ndvi_validation.md
+?? outputs/ndvi_vyborgsky.tif
+?? src/znop_priority/ndvi.py
+
+=== 1) run_pipeline.py self-check ===
+PASS: 300 passports, 14 pilot rows, September 2026, control values
+PASS: 13 control geometries and MapInfo discrepancies in GeoPackage/CSV
+PASS: RGIS MSK-64 assigned, WGS 84 and three OSM controls verified
+PASS: final candidates, 3267 eligible, 3076 parent scenarios, 123 exclusions
+PASS: 3 MO boundaries, 584 district objects, candidate filters
+PASS: Rosstat 2024 MO totals preserved by building allocation
+PASS: scheduled wait, transit and walking graph
+PASS: K2 anchors, continuity, monotonicity, missing values and original scenario
+PASS: 17 K2 pilot rows, exact range, source IDs and missing travel status
+PASS: analytic F/V/G/K1/P, union areas, 17 rankings and four synthetic scenarios
+PASS: 29 sensitivity scenarios, 493 values, rank correlations and top-3/top-5
+PASS: XLSX formulas and cached P/ranks, 16 GeoJSON geometries, map, notebook and four field targets
+PASS: NDVI radiometry, SCL mask, 16 objects, GeoJSON and 10 m GeoTIFF
+
+=== 2) py_compile ===
+COMPILE_PASS
+
+=== 3) spec verification snippet (CSV/GeoJSON/GeoTIFF) ===
+NDVI outputs PASS
+znop_id  polygon_pixels  valid_pixels  valid_fraction  ndvi_mean ndvi_status
+   3107             256           256        1.000000   0.775188          ok
+   3003             335           335        1.000000   0.761225          ok
+   3105             519           519        1.000000   0.802271          ok
+   3129             249           249        1.000000   0.481124          ok
+   3077             329           329        1.000000   0.800996          ok
+   3097             462           462        1.000000   0.768199          ok
+   3267             168           168        1.000000   0.788297          ok
+   3171             946           630        0.665962   0.573107          ok
+   3081             552           552        1.000000   0.790503          ok
+   3103             587           587        1.000000   0.786064          ok
+   3022             215           215        1.000000   0.843898          ok
+   3023             225           225        1.000000   0.838485          ok
+   3092             202           202        1.000000   0.771919          ok
+   3078             246           241        0.979675   0.765821          ok
+   3076             704           704        1.000000   0.798041          ok
+36-13-8             204           204        1.000000   0.761233          ok
+
+=== 4) own mini examples NDVI/SCL ===
+MINI EXAMPLES PASS: 0.6/0.8=1/7, zero denom NaN, DN=0 nodata NaN, SCL keep 4,5
+
+=== 5) GPKG + raster range ===
+raster shape (1169, 360) res (10.0, 10.0) valid px 400948 min -0.5909095 max 0.98639464
+GPKG 16 geom + raster range PASS
+
+=== 6) final_indicators.csv vs origin/main ===
+UNCHANGED
+
+=== 7) ndvi usage outside ndvi.py ===
+no ndvi references outside ndvi.py
+
+=== 8) scenes metadata ===
+[
+  {
+    "id": "S2B_MSIL2A_20260907T093029_R136_T36VUM_20260907T113613",
+    "datetime": "2026-09-07T09:30:29.024000Z",
+    "eo:cloud_cover": 0.803372,
+    "proj:epsg": 32636,
+    "s2:processing_baseline": "05.12"
+  },
+  {
+    "id": "S2B_MSIL2A_20260907T093029_R136_T35VPG_20260907T113613",
+    "datetime": "2026-09-07T09:30:29.024000Z",
+    "eo:cloud_cover": 1.916649,
+    "proj:epsg": 32635,
+    "s2:processing_baseline": "05.12"
+  }
+]
